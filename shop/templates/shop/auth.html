@@ -1,0 +1,3 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ title }} — IndoShupi{% endblock %}
+{% block content %}<section class="auth"><h1>{{ title }}</h1>{% if action == 'register' %}<p>Your account details are stored securely with your account.</p>{% endif %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">{% if action == 'login' %}Login{% else %}Create account{% endif %}</button></form>{% if action == 'login' %}<p>New here? <a href="{% url 'shop:register' %}">Create an account</a></p>{% else %}<p>Already have an account? <a href="{% url 'shop:login' %}">Login</a></p>{% endif %}</section>{% endblock %}

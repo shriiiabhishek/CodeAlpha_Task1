@@ -1,0 +1,3 @@
+{% extends 'shop/base.html' %}
+{% block title %}Orders — IndoShupi{% endblock %}
+{% block content %}<h1 class="page-title">My orders</h1>{% for order in orders %}<article class="order"><h3>Order #{{ order.id }}</h3><p>{{ order.created_at|date:"M d, Y" }} · ₹{{ order.total }}</p>{% for item in order.items.all %}<p>{{ item.quantity }} × {{ item.product.name }}</p>{% endfor %}</article>{% empty %}<div class="empty"><h2>No orders yet</h2></div>{% endfor %}{% endblock %}

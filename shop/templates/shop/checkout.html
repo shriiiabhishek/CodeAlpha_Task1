@@ -1,0 +1,3 @@
+{% extends 'shop/base.html' %}
+{% block title %}Checkout — IndoShupi{% endblock %}
+{% block content %}<h1 class="page-title">Checkout</h1><div class="cart-layout"><form class="checkout-form" method="post">{% csrf_token %}<p>Your order details and delivery address will be saved in the store database.</p>{{ form.as_p }}<button class="primary">Place order · ₹{{ total }}</button></form><aside class="summary"><h2>Order summary</h2>{% for item in items %}<p>{{ item.quantity }} × {{ item.product.name }} <strong>₹{{ item.subtotal }}</strong></p>{% endfor %}<hr><h2>₹{{ total }}</h2></aside></div>{% endblock %}

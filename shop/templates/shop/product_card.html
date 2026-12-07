@@ -1,0 +1,32 @@
+<article class="product-card" data-reveal>
+  <div class="product-image-wrap">
+    <a class="product-image-link" href="{% url 'shop:product_detail' product.id %}" tabindex="-1" aria-hidden="true">
+      <img src="{{ product.image }}" alt="" loading="lazy" decoding="async">
+    </a>
+    {% if product.featured %}<span class="product-badge">A good find</span>{% endif %}
+    {% if not product.stock %}<span class="stock-badge">Out of stock</span>{% endif %}
+    <form class="wishlist-form" method="post" action="{% url 'shop:wishlist_toggle' product.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="wishlist-button {% if product.id in wishlist_ids %}is-saved{% endif %}" type="submit" aria-label="{% if product.id in wishlist_ids %}Remove {{ product.name }} from wishlist{% else %}Save {{ product.name }} to wishlist{% endif %}" aria-pressed="{% if product.id in wishlist_ids %}true{% else %}false{% endif %}">♡</button>
+    </form>
+  </div>
+  <div class="product-info">
+    <p class="product-category">{{ product.category }}</p>
+    <h3><a href="{% url 'shop:product_detail' product.id %}">{{ product.name }}</a></h3>
+    <div class="rating-line">
+      {% if product.rating_average %}<span class="rating-stars" aria-label="{{ product.rating_average|floatformat:1 }} out of 5 stars">★</span> <span>{{ product.rating_average|floatformat:1 }}</span><span class="rating-count">({{ product.review_count }})</span>{% else %}<span class="rating-new">New find</span>{% endif %}
+      <span class="stock-note">{% if product.stock %}In stock{% else %}Sold out{% endif %}</span>
+    </div>
+    <div class="product-card-footer">
+      <strong class="product-price">₹{{ product.price|floatformat:2 }}</strong>
+      <form method="post" action="{% url 'shop:cart_add' product.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="add-button" type="submit" {% if not product.stock %}disabled{% endif %} aria-label="Add {{ product.name }} to bag">
+          <span aria-hidden="true">+</span><span class="add-label">Add</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</article>

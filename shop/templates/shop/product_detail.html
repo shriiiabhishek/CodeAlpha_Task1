@@ -1,0 +1,83 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ product.name }} — IndoShupi{% endblock %}
+{% block content %}
+<div class="content-width">
+  <a class="back-link" href="{% url 'shop:home' %}">← Back to the collection</a>
+  <section class="detail-layout">
+    <div class="detail-image-frame">
+      <img src="{{ product.image }}" alt="{{ product.name }}" fetchpriority="high">
+      {% if product.featured %}<span class="product-badge">A good find</span>{% endif %}
+    </div>
+    <div class="detail-copy">
+      <p class="product-category">{{ product.category }}</p>
+      <h1>{{ product.name }}</h1>
+      <div class="detail-rating">
+        {% if product.rating_average %}<span class="rating-stars">★</span> {{ product.rating_average|floatformat:1 }} <a href="#reviews">({{ product.review_count }} reviews)</a>{% else %}<span class="rating-new">Be the first to review</span>{% endif %}
+      </div>
+      <p class="detail-price">₹{{ product.price|floatformat:2 }}</p>
+      <p class="detail-description">{{ product.description }}</p>
+      <p class="availability {% if not product.stock %}unavailable{% endif %}">
+        <span class="availability-dot"></span>
+        {% if product.stock %}In stock · {{ product.stock }} available{% else %}Currently out of stock{% endif %}
+      </p>
+      <div class="detail-actions">
+        <form method="post" action="{% url 'shop:cart_add' product.id %}" class="detail-cart-form">
+          {% csrf_token %}
+          <label for="quantity">Quantity</label>
+          <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" {% if not product.stock %}disabled{% endif %}>
+          <button class="button button-dark" type="submit" {% if not product.stock %}disabled{% endif %}>Add to bag <span aria-hidden="true">→</span></button>
+        </form>
+        <form method="post" action="{% url 'shop:wishlist_toggle' product.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="button button-outline" type="submit" aria-pressed="{{ is_wishlisted|yesno:'true,false' }}">{% if is_wishlisted %}♥ Saved{% else %}♡ Save{% endif %}</button>
+        </form>
+      </div>
+      <div class="detail-promise"><span>◇</span> Considered finds, ready to make your own.</div>
+    </div>
+  </section>
+
+  <section class="review-section" id="reviews">
+    <div class="section-heading">
+      <div><p class="eyebrow">CUSTOMER NOTES</p><h2>Reviews & <em>experiences</em></h2></div>
+      <span class="review-summary">{% if product.rating_average %}★ {{ product.rating_average|floatformat:1 }} / 5 · {{ product.review_count }} review{{ product.review_count|pluralize }}{% else %}No reviews yet{% endif %}</span>
+    </div>
+    <div class="review-layout">
+      <div class="review-list">
+        {% for review in reviews %}
+          <article class="review-card">
+            <div class="review-card-head"><strong>{{ review.user.get_full_name|default:review.user.username }}</strong><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time></div>
+            <p class="review-stars" aria-label="{{ review.rating }} out of 5 stars">{% for star in '12345'|make_list %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</p>
+            <p>{{ review.comment|linebreaksbr }}</p>
+          </article>
+        {% empty %}
+          <p class="muted-copy">Be the first to share how this find worked for you.</p>
+        {% endfor %}
+      </div>
+      <aside class="review-form-card">
+        <h3>Leave a review</h3>
+        {% if user.is_authenticated %}
+          <form method="post" class="review-form">
+            {% csrf_token %}
+            {{ review_form.as_p }}
+            <button class="button button-dark" type="submit">Save review</button>
+          </form>
+          <p class="form-note">One review per account; you can update it any time.</p>
+        {% else %}
+          <p>Sign in to share your experience with this product.</p>
+          <a class="button button-dark" href="{% url 'shop:login' %}?next={{ request.get_full_path|urlencode }}">Sign in to review</a>
+        {% endif %}
+      </aside>
+    </div>
+  </section>
+
+  {% if related %}
+    <section class="related-section">
+      <div class="section-heading"><div><p class="eyebrow">MORE TO EXPLORE</p><h2>From the same <em>edit</em></h2></div></div>
+      <div class="product-grid featured-grid">
+        {% for product in related %}{% include 'shop/product_card.html' %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

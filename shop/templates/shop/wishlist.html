@@ -1,0 +1,15 @@
+{% extends 'shop/base.html' %}
+{% block title %}Your Wishlist — IndoShupi{% endblock %}
+{% block content %}
+<section class="content-width page-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">SAVED FOR A LITTLE LATER</p><h1>Your <em>wishlist</em></h1></div>
+    <a class="text-link" href="{% url 'shop:home' %}">Back to shopping <span aria-hidden="true">→</span></a>
+  </div>
+  {% if products %}
+    <div class="product-grid">{% for product in products %}{% include 'shop/product_card.html' %}{% endfor %}</div>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">♡</span><h2>Your wishlist is waiting for its first find.</h2><p>Save something you love and it will be here when you're ready.</p><a class="button button-dark" href="{% url 'shop:home' %}">Explore IndoShupi</a></div>
+  {% endif %}
+</section>
+{% endblock %}

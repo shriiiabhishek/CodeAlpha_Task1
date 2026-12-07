@@ -1,0 +1,83 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <title>{% block title %}IndoShupi — India's Shopping Destination{% endblock %}</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="announcement">Thoughtfully chosen for every corner of India <span>·</span> Free delivery on orders above ₹1,499</div>
+  <header class="site-header">
+    <div class="nav-main">
+      <a class="brand" href="{% url 'shop:home' %}" aria-label="IndoShupi home">
+        <svg class="brand-bag" viewBox="0 0 32 36" role="img" aria-label="Shopping bag">
+          <path d="M5 11h22l2 22H3l2-22Z" fill="currentColor"/>
+          <path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="#f8f4e9" stroke-width="2"/>
+          <path d="M11 20c1.5 2 3.2 3 5 3s3.5-1 5-3" fill="none" stroke="#e5a84b" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-copy"><strong>Indo<span>Shupi</span></strong><small>India's Shopping Destination</small></span>
+      </a>
+      <form class="site-search" method="get" action="{% url 'shop:home' %}" role="search">
+        <label class="sr-only" for="site-search-input">Search products</label>
+        <input id="site-search-input" type="search" name="q" value="{{ query|default:'' }}" placeholder="Search for sarees, gadgets, home & more">
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        </button>
+      </form>
+      <nav class="utility-nav" aria-label="Account and shopping">
+        {% if user.is_authenticated %}
+          <a class="account-link" href="{% url 'shop:orders' %}"><span class="nav-icon">♙</span><span class="nav-label">Orders</span></a>
+          <form method="post" action="{% url 'shop:logout' %}" class="inline">{% csrf_token %}<button class="nav-text-button" type="submit">Logout</button></form>
+        {% else %}
+          <a class="account-link" href="{% url 'shop:login' %}"><span class="nav-icon">♙</span><span class="nav-label">Sign in</span></a>
+        {% endif %}
+        <a class="account-link" href="{% url 'shop:wishlist' %}"><span class="nav-icon">♡</span><span class="nav-label">Wishlist</span></a>
+        <a class="cart-link" href="{% url 'shop:cart' %}"><span class="nav-icon">▱</span><span class="nav-label">Bag</span><span class="cart-count">{{ request.session.cart|length|default:0 }}</span></a>
+      </nav>
+    </div>
+    <div class="nav-category-row">
+      <span class="nav-tagline">A little India, in every find.</span>
+      <a href="{% url 'shop:home' %}#categories">Shop by category</a>
+      <a href="{% url 'shop:home' %}#heritage">Indian Heritage</a>
+      <a href="{% url 'shop:home' %}#new-arrivals">New arrivals</a>
+      <a href="{% url 'shop:home' %}#all-products">Today's finds</a>
+    </div>
+  </header>
+  {% if messages %}
+    <div class="messages" role="status" aria-live="polite">
+      {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <a class="footer-brand" href="{% url 'shop:home' %}">IndoShupi</a>
+    <p>India's Shopping Destination</p>
+    <small>© 2026 IndoShupi. All India rights reserved. Abhishek Shrivastava.</small>
+  </footer>
+  <script>
+    (function () {
+      var elements = document.querySelectorAll('[data-reveal]');
+      if (!('IntersectionObserver' in window)) {
+        elements.forEach(function (element) { element.classList.add('is-visible'); });
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      elements.forEach(function (element) { observer.observe(element); });
+    }());
+  </script>
+</body>
+</html>

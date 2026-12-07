@@ -1,0 +1,1 @@
+{% extends 'shop/base.html' %}{% block content %}<div class="empty"><p class="eyebrow">ORDER CONFIRMED</p><h1>Thank you, {{ order.full_name }}.</h1><p>Order #{{ order.id }} · ₹{{ order.total }}</p><a class="primary" href="{% url 'shop:home' %}">Continue shopping</a></div>{% endblock %}
